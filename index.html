@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AdScope · Ad Campaign Analyzer</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="analysis.js"></script>
+  <script defer src="sample.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap toolbar">
+  <a class="logo" href="#overview" aria-label="AdScope overview">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <g transform="translate(7 3) skewX(-13)">
+        <rect x="0" y="16" width="7.4" height="12" rx="2" fill="#84afff"/>
+        <rect x="9.6" y="8" width="7.4" height="20" rx="2" fill="#4d87ff"/>
+        <rect x="19.2" width="7.4" height="28" rx="2" fill="#245aed"/>
+      </g>
+    </svg>AdScope
+  </a>
+  <nav aria-label="Dashboard">
+    <a href="#overview"><i data-icon="grid"></i>Overview</a>
+    <a href="#platforms"><i data-icon="platforms"></i>Platforms</a>
+    <a href="#campaigns"><i data-icon="layers"></i>Campaigns</a>
+    <a href="#trends"><i data-icon="rise"></i>Trends</a>
+    <a href="#insights"><i data-icon="bulb"></i>Insights</a>
+  </nav>
+  <div class="actions">
+    <button id="sample"><i data-icon="download"></i>Sample CSV</button>
+    <button class="primary" id="upload"><i data-icon="upload"></i>Upload CSV</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="heading">
+    <div class="title"><h1>Campaign overview</h1><span id="source"></span></div>
+    <div class="filters">
+      <button id="more"><i data-icon="filters"></i><span>Filters</span></button>
+      <label class="picker"><i data-icon="layers"></i><select id="filter" aria-label="Filter by campaign"></select><i data-icon="down"></i></label>
+      <button id="dates"><i data-icon="calendar"></i><span></span><i data-icon="down"></i></button>
+    </div>
+  </div>
+  <div id="chips"></div>
+  <section class="panel" id="empty" hidden><h2>No matching data</h2><p></p><button id="clear">Reset filters</button></section>
+  <div id="results">
+  <div id="summary" aria-live="polite"></div>
+  <div id="charts">
+    <section class="panel trend">
+      <div class="row">
+        <h2 id="chartTitle">Performance trend</h2>
+        <label class="picker small" id="period"><select aria-label="Chart interval" id="interval"><option>Daily</option><option>Weekly</option></select><i data-icon="down"></i></label>
+      </div>
+      <div class="legend">
+        <label class="line-key"><select id="left" aria-label="First metric"></select><i data-icon="down"></i></label>
+        <label class="line-key green"><select id="right" aria-label="Second metric"></select><i data-icon="down"></i></label>
+      </div>
+      <div id="plot" tabindex="0" role="group" aria-label="Metric chart. Use arrow keys to read individual values."></div>
+    </section>
+    <section class="panel allocation">
+      <div class="row">
+        <h2>Spend by campaign</h2>
+        <button class="icon-btn" id="about" aria-label="About spend by campaign"><i data-icon="info"></i></button>
+      </div>
+      <div id="allocation"></div>
+    </section>
+  </div>
+  <section class="panel" id="breakdown">
+    <div class="row"><h2></h2><small></small></div>
+    <div class="scroll"><table><thead></thead><tbody></tbody></table></div>
+  </section>
+  <section class="panel" id="compare">
+    <div class="row"><h2>Campaign comparison</h2><label class="picker small"><select id="measure" aria-label="Comparison metric"></select><i data-icon="down"></i></label></div>
+    <div id="bars"></div>
+  </section>
+  <section class="panel" id="tableCard">
+    <div class="row">
+      <div class="title"><h2>Campaign performance</h2><span id="count"></span></div>
+      <div class="actions">
+        <label class="search"><i data-icon="search"></i><input type="search" placeholder="Search campaigns" id="search" aria-label="Search campaign table"></label>
+        <button id="export"><i data-icon="download"></i>Export CSV</button>
+      </div>
+    </div>
+    <div class="scroll">
+      <table aria-label="Campaign metrics">
+        <thead><tr id="columns"></tr></thead>
+        <tbody id="campaignBody"></tbody><tfoot></tfoot>
+      </table>
+    </div>
+  </section>
+  <section id="ideas">
+    <div class="row"><h2>Performance insights</h2><small>Ranked by cost per conversion</small></div>
+    <div id="recommendations"></div>
+  </section>
+  </div>
+  <footer><span><i data-icon="lock"></i>Data stays in your browser</span><button id="reset">Restore sample data</button></footer>
+</main>
+<dialog id="importBox" aria-labelledby="importTitle">
+  <div class="row"><h2 id="importTitle">Upload campaign data</h2><button class="icon-btn close" aria-label="Close"><i data-icon="x"></i></button></div>
+  <p>Choose a UTF-8 CSV with these columns in any order. Use US dollars for spend.</p>
+  <code>Campaign, Spend, Impressions, Clicks, Conversions</code>
+  <p>Optional columns include <b>Date</b> (YYYY-MM-DD), <b>Platform</b>, <b>Audience</b>, <b>Goal</b> and <b>Revenue</b> (USD).</p>
+  <input type="file" id="file" accept=".csv,text/csv" hidden>
+  <button id="drop"><i data-icon="upload"></i><b>Choose a CSV file</b><span>or drop it here · Up to 5 MB</span></button>
+  <p role="alert" id="error"></p>
+  <button id="template"><i data-icon="download"></i>Download sample CSV</button>
+</dialog>
+<dialog id="extraBox" aria-labelledby="extraTitle">
+  <div class="row"><h2 id="extraTitle">Filter campaigns</h2><button class="icon-btn close" aria-label="Close"><i data-icon="x"></i></button></div>
+  <div id="extraFields"></div>
+  <div class="row"><button id="clearExtra">Clear filters</button><button class="primary" id="applyExtra">Apply filters</button></div>
+</dialog>
+<dialog id="dateBox" aria-labelledby="dateTitle">
+  <form id="range">
+    <div class="row"><h2 id="dateTitle">Date range</h2><button type="button" class="icon-btn close" aria-label="Close"><i data-icon="x"></i></button></div>
+    <div class="row"><label>From<input type="date" id="start" required></label><label>To<input type="date" id="end" required></label></div>
+    <p role="alert" id="dateError"></p>
+    <div class="row"><button type="button" id="allDates">All dates</button><button class="primary">Apply dates</button></div>
+  </form>
+</dialog>
+<dialog id="aboutBox" aria-labelledby="aboutTitle">
+  <div class="row"><h2 id="aboutTitle">Spend by campaign</h2><button class="icon-btn close" aria-label="Close"><i data-icon="x"></i></button></div>
+  <p>Each share is campaign spend divided by total spend for the selected filters. Percentages may not add up to 100% after rounding.</p>
+  <p>Select a campaign in the list to filter the dashboard. Use All campaigns to return.</p>
+</dialog>
+<noscript>Please enable JavaScript to analyze campaign data.</noscript>
+</body>
+</html>
